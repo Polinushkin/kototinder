@@ -94,7 +94,9 @@ void main() {
     },
   );
 
-  testWidgets('a failed photo retries for the same cat', (tester) async {
+  testWidgets('a failed photo retries for the same cat and can be skipped', (
+    tester,
+  ) async {
     var searches = 0;
     var photos = 0;
     final api = CatApi(
@@ -102,12 +104,12 @@ void main() {
       client: MockClient((request) async {
         if (request.url.host == 'photos.example.test') {
           photos++;
-          return photos == 1
+          return photos.isOdd
               ? http.Response('broken', 200)
               : http.Response.bytes(_photo, 200);
         }
         searches++;
-        return _cat('Bengal');
+        return _cat(searches < 3 ? 'Bengal' : 'Siberian');
       }),
     );
     await tester.pumpWidget(Kototinder(api: api));
@@ -117,6 +119,14 @@ void main() {
     await _waitForCard(tester, 'Bengal');
     expect(searches, 1);
     expect(photos, 2);
+
+    await tester.tap(_byKey('like_button'));
+    await _waitFor(tester, _byKey('skip_broken_photo'));
+    await tester.tap(_byKey('skip_broken_photo'));
+    await _waitForCard(tester, 'Siberian');
+    expect(searches, 3);
+    expect(photos, 4);
+    expect(find.text('Лайки: 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -147,6 +157,8 @@ void main() {
     await tester.pumpWidget(Kototinder(api: api));
     await _waitFor(tester, _byKey('retry_button'));
     expect(find.text(CatFailure.connection.message), findsOneWidget);
+    expect(_byKey('like_button'), findsNothing);
+    expect(_byKey('dislike_button'), findsNothing);
     network = true;
     await tester.tap(_byKey('retry_button'));
     await _waitForCard(tester, 'Abyssinian');

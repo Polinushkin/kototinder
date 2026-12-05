@@ -39,12 +39,14 @@ class StatusPanel extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetry,
+    this.onSkipPhoto,
     super.key,
   });
 
   final String title;
   final String? message;
   final VoidCallback? onRetry;
+  final VoidCallback? onSkipPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +94,12 @@ class StatusPanel extends StatelessWidget {
                 ),
               ),
             ],
+            if (onSkipPhoto != null)
+              TextButton(
+                key: const ValueKey('skip_broken_photo'),
+                onPressed: onSkipPhoto,
+                child: const Text('Другой кот'),
+              ),
           ],
         ),
       ),

@@ -152,58 +152,65 @@ class _CatDeckState extends State<CatDeck> {
                             : 'Кот пока недоступен',
                         message: failure?.message,
                         onRetry: failure == null ? null : _load,
+                        onSkipPhoto: failure == CatFailure.photo
+                            ? () => _load(advance: true)
+                            : null,
                       ),
                     ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          identifier: 'dislike_button',
-                          child: OutlinedButton.icon(
-                            key: const ValueKey('dislike_button'),
-                            onPressed: ready
-                                ? () => _choose(like: false)
-                                : null,
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 10,
+                  if (failure == null) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            identifier: 'dislike_button',
+                            child: OutlinedButton.icon(
+                              key: const ValueKey('dislike_button'),
+                              onPressed: ready
+                                  ? () => _choose(like: false)
+                                  : null,
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 10,
+                                ),
+                                minimumSize: const Size(0, 52),
                               ),
-                              minimumSize: const Size(0, 52),
-                            ),
-                            icon: const Icon(Icons.close),
-                            label: const Text(
-                              'Пропустить',
-                              textAlign: TextAlign.center,
+                              icon: const Icon(Icons.close),
+                              label: const Text(
+                                'Пропустить',
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Semantics(
-                          identifier: 'like_button',
-                          child: FilledButton.icon(
-                            key: const ValueKey('like_button'),
-                            onPressed: ready ? () => _choose(like: true) : null,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 10,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Semantics(
+                            identifier: 'like_button',
+                            child: FilledButton.icon(
+                              key: const ValueKey('like_button'),
+                              onPressed: ready
+                                  ? () => _choose(like: true)
+                                  : null,
+                              style: FilledButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 10,
+                                ),
+                                minimumSize: const Size(0, 52),
                               ),
-                              minimumSize: const Size(0, 52),
-                            ),
-                            icon: const Icon(Icons.favorite_border),
-                            label: const Text(
-                              'Лайк',
-                              textAlign: TextAlign.center,
+                              icon: const Icon(Icons.favorite_border),
+                              label: const Text(
+                                'Лайк',
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
